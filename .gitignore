@@ -1,0 +1,8 @@
+.godot/
+.import/
+.export/
+export.cfg
+*.apk
+*.aab
+*.keystore
+*.pck
