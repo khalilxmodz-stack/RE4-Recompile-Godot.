@@ -46,7 +46,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0.0, move_speed * 5.0 * delta)
 		velocity.z = move_toward(velocity.z, 0.0, move_speed * 5.0 * delta)
 		if _player != null and _attack_timer <= 0.0 and _player.has_method("take_damage"):
-			_player.take_damage(attack_damage)
+			_player.call("take_damage", attack_damage)
 			_attack_timer = attack_interval
 
 	if not is_on_floor():

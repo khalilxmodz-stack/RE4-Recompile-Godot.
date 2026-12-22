@@ -71,9 +71,9 @@ func _ready() -> void:
 
 	var controls := get_node_or_null(touch_controls_path)
 	if controls != null:
-		controls.move_vector_changed.connect(_on_mobile_move_changed)
-		controls.look_delta.connect(_on_mobile_look_delta)
-		controls.action_changed.connect(_on_mobile_action_changed)
+		controls.connect("move_vector_changed", _on_mobile_move_changed)
+		controls.connect("look_delta", _on_mobile_look_delta)
+		controls.connect("action_changed", _on_mobile_action_changed)
 
 	animation_player.play(&"idle")
 
@@ -156,7 +156,7 @@ func _update_camera(delta: float) -> void:
 	var target_position := global_position + Vector3(0.0, camera_height, 0.0) + right * shoulder_offset
 	var weight := 1.0 - exp(-delta * 15.0)
 	camera_rig.global_position = camera_rig.global_position.lerp(target_position, weight)
-	camera_rig.global_rotation = Vector3(_camera_pitch - _camera_recoil, _camera_yaw, 0.0)
+	camera_rig.global_rotation = Vector3(_camera_pitch + _camera_recoil, _camera_yaw, 0.0)
 
 	camera.fov = lerpf(camera.fov, aim_fov if _aiming else normal_fov, delta * 9.0)
 	spring_arm.spring_length = lerpf(
@@ -208,9 +208,9 @@ func _fire_weapon() -> void:
 	if hit.is_empty():
 		return
 
-	var target: Object = hit.get("collider")
+	var target: Variant = hit.get("collider")
 	if target != null and target.has_method("take_damage"):
-		var defeated: bool = target.take_damage(bullet_damage)
+		var defeated: bool = bool(target.call("take_damage", bullet_damage))
 		if defeated:
 			total_kills += 1
 			kills_changed.emit(total_kills)
@@ -230,9 +230,9 @@ func _use_knife() -> void:
 	if hit.is_empty():
 		return
 
-	var target: Object = hit.get("collider")
+	var target: Variant = hit.get("collider")
 	if target != null and target.has_method("take_damage"):
-		var defeated: bool = target.take_damage(knife_damage)
+		var defeated: bool = bool(target.call("take_damage", knife_damage))
 		if defeated:
 			total_kills += 1
 			kills_changed.emit(total_kills)
@@ -255,7 +255,7 @@ func _interact() -> void:
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if hit.is_empty():
 		return
-	var target: Object = hit.get("collider")
+	var target: Variant = hit.get("collider")
 	if target != null and target.has_method("interact"):
 		target.interact(self)
 
@@ -290,7 +290,9 @@ func _update_animation() -> void:
 
 	var movement_amount := Vector2(velocity.x, velocity.z).length()
 	var next_animation: StringName = &"idle"
-	if _aiming:
+	if _aiming and movement_amount > 0.25:
+		next_animation = &"aim_walk"
+	elif _aiming:
 		next_animation = &"aim"
 	elif movement_amount > run_speed * 0.78:
 		next_animation = &"run"
@@ -377,6 +379,23 @@ func _build_animation_library() -> void:
 		{"path": "VisualRoot/RightArm:rotation", "keys": [
 			[0.0, Vector3(1.03, 0.0, 0.12)],
 			[0.8, Vector3(1.03, 0.0, 0.12)]
+		]}
+	])
+	_add_animation(library, &"aim_walk", 0.72, true, [
+		{"path": "VisualRoot/LeftLeg:rotation", "keys": [
+			[0.0, Vector3(-0.24, 0.0, 0.0)],
+			[0.36, Vector3(0.24, 0.0, 0.0)],
+			[0.72, Vector3(-0.24, 0.0, 0.0)]
+		]},
+		{"path": "VisualRoot/RightLeg:rotation", "keys": [
+			[0.0, Vector3(0.24, 0.0, 0.0)],
+			[0.36, Vector3(-0.24, 0.0, 0.0)],
+			[0.72, Vector3(0.24, 0.0, 0.0)]
+		]},
+		{"path": "VisualRoot/Torso:position", "keys": [
+			[0.0, Vector3(0.0, 1.03, 0.0)],
+			[0.36, Vector3(0.0, 1.045, 0.0)],
+			[0.72, Vector3(0.0, 1.03, 0.0)]
 		]}
 	])
 	_add_animation(library, &"fire", 0.2, false, [
