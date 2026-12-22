@@ -6,6 +6,7 @@ signal ammo_changed(magazine: int, reserve: int)
 signal kills_changed(total: int)
 signal player_died
 signal aiming_changed(active: bool)
+signal score_changed(total: int)
 
 @export var walk_speed: float = 3.8
 @export var run_speed: float = 5.6
@@ -41,6 +42,10 @@ var health: int = 100
 var magazine_ammo: int = 12
 var reserve_ammo: int = 72
 var total_kills: int = 0
+var score: int = 0
+
+var _laser_beam: MeshInstance3D
+var _laser_dot: MeshInstance3D
 
 var _mobile_move := Vector2.ZERO
 var _camera_yaw: float = 0.0
@@ -59,11 +64,13 @@ func _ready() -> void:
     magazine_ammo = magazine_capacity
     reserve_ammo = starting_reserve_ammo
     _setup_input_map()
+    _create_laser_sight()
     _camera_yaw = rotation.y
     camera_rig.global_position = global_position + Vector3(0.0, camera_height, 0.0)
     health_changed.emit(health, 100)
     ammo_changed.emit(magazine_ammo, reserve_ammo)
     kills_changed.emit(total_kills)
+    score_changed.emit(score)
     if crosshair != null:
         crosshair.set_aiming(false)
 
@@ -95,6 +102,7 @@ func _physics_process(delta: float) -> void:
     _update_movement(delta)
     _update_camera(delta)
     _update_animation(delta)
+    _update_laser_sight()
 
 
 func _process_combat_input() -> void:
@@ -235,6 +243,7 @@ func _fire_weapon() -> void:
     if defeated:
         total_kills += 1
         kills_changed.emit(total_kills)
+        _award_kill_score(150 if is_headshot else 100, enemy.global_position + Vector3(0.0, 1.8, 0.0))
 
 
 func _use_knife() -> void:
@@ -264,6 +273,7 @@ func _use_knife() -> void:
     if defeated:
         total_kills += 1
         kills_changed.emit(total_kills)
+        _award_kill_score(120 if is_headshot else 100, enemy.global_position + Vector3(0.0, 1.8, 0.0))
 
 
 func _resolve_enemy(collider: Node) -> Node:
@@ -275,6 +285,96 @@ func _resolve_enemy(collider: Node) -> Node:
     if parent != null and parent.is_in_group("enemies"):
         return parent
     return null
+
+
+func _award_kill_score(points: int, world_position: Vector3) -> void:
+    score += points
+    score_changed.emit(score)
+    _show_score_popup(points, world_position)
+
+
+func _show_score_popup(points: int, world_position: Vector3) -> void:
+    var popup := Label3D.new()
+    popup.name = "KillScorePopup"
+    popup.text = "+%d" % points
+    popup.font_size = 42
+    popup.pixel_size = 0.004
+    popup.outline_size = 8
+    popup.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    popup.no_depth_test = true
+    popup.modulate = Color(1.0, 0.84, 0.18, 1.0)
+    get_tree().current_scene.add_child(popup)
+    popup.global_position = world_position
+
+    var tween := create_tween().set_parallel(true)
+    tween.tween_property(popup, "global_position", world_position + Vector3(0.0, 1.25, 0.0), 0.95)
+    tween.tween_property(popup, "modulate:a", 0.0, 0.95)
+    tween.chain().tween_callback(popup.queue_free)
+
+
+func _create_laser_sight() -> void:
+    var laser_material := StandardMaterial3D.new()
+    laser_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    laser_material.albedo_color = Color(1.0, 0.015, 0.008, 1.0)
+    laser_material.emission_enabled = true
+    laser_material.emission = Color(1.0, 0.005, 0.002, 1.0)
+    laser_material.emission_energy_multiplier = 2.2
+
+    var beam_mesh := CylinderMesh.new()
+    beam_mesh.top_radius = 0.008
+    beam_mesh.bottom_radius = 0.008
+    beam_mesh.height = 1.0
+    beam_mesh.radial_segments = 6
+    _laser_beam = MeshInstance3D.new()
+    _laser_beam.name = "RedAimLaser"
+    _laser_beam.mesh = beam_mesh
+    _laser_beam.material_override = laser_material
+    _laser_beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    _laser_beam.top_level = true
+    _laser_beam.visible = false
+    add_child(_laser_beam)
+
+    var dot_mesh := SphereMesh.new()
+    dot_mesh.radius = 0.045
+    dot_mesh.height = 0.09
+    _laser_dot = MeshInstance3D.new()
+    _laser_dot.name = "LaserImpactDot"
+    _laser_dot.mesh = dot_mesh
+    _laser_dot.material_override = laser_material
+    _laser_dot.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    _laser_dot.top_level = true
+    _laser_dot.visible = false
+    add_child(_laser_dot)
+
+
+func _update_laser_sight() -> void:
+    if _laser_beam == null or _laser_dot == null:
+        return
+    if not _aiming:
+        _laser_beam.visible = false
+        _laser_dot.visible = false
+        return
+
+    var origin := camera.global_position
+    var direction := -camera.global_basis.z.normalized()
+    var query := PhysicsRayQueryParameters3D.create(origin, origin + direction * 65.0)
+    query.exclude = [get_rid()]
+    query.collision_mask = 7
+    query.collide_with_areas = true
+    query.collide_with_bodies = true
+
+    var hit := get_world_3d().direct_space_state.intersect_ray(query)
+    var endpoint: Vector3 = hit.position if not hit.is_empty() else origin + direction * 65.0
+    var beam_direction := endpoint - origin
+    var beam_length := maxf(beam_direction.length(), 0.05)
+
+    _laser_beam.visible = true
+    _laser_beam.global_position = (origin + endpoint) * 0.5
+    _laser_beam.quaternion = Quaternion(Vector3.UP, beam_direction.normalized())
+    _laser_beam.scale = Vector3(1.0, beam_length, 1.0)
+
+    _laser_dot.visible = not hit.is_empty()
+    _laser_dot.global_position = endpoint
 
 
 func _start_reload() -> void:

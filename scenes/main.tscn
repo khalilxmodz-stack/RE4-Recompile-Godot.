@@ -1,18 +1,21 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/village_world.gd" id="1_world"]
 [ext_resource type="Script" path="res://scripts/mobile_touch_controls.gd" id="2_touch"]
 [ext_resource type="Script" path="res://scripts/gameplay_hud.gd" id="3_hud"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="4_player"]
-[ext_resource type="PackedScene" path="res://scenes/enemy.tscn" id="5_enemy"]
 [ext_resource type="Script" path="res://scripts/aim_crosshair.gd" id="6_crosshair"]
+[ext_resource type="Script" path="res://scripts/zombie_wave_manager.gd" id="7_waves"]
 
 [sub_resource type="Environment" id="Environment_world"]
 background_mode = 1
 background_color = Color(0.035, 0.045, 0.06, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.48, 0.54, 0.6, 1)
-ambient_light_energy = 0.8
+ambient_light_color = Color(0.54, 0.56, 0.58, 1)
+ambient_light_energy = 0.72
+fog_enabled = true
+fog_light_color = Color(0.22, 0.24, 0.25, 1)
+fog_density = 0.008
 
 [sub_resource type="PlaneMesh" id="GroundMesh"]
 size = Vector2(180, 140)
@@ -31,8 +34,11 @@ environment = SubResource("Environment_world")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 rotation_degrees = Vector3(-52, -28, 0)
-light_energy = 1.15
-shadow_enabled = false
+light_energy = 1.35
+shadow_enabled = true
+directional_shadow_max_distance = 72.0
+shadow_bias = 0.045
+shadow_normal_bias = 1.5
 
 [node name="VillageWorld" type="Node3D" parent="."]
 script = ExtResource("1_world")
@@ -65,14 +71,8 @@ fov = 70.0
 [node name="Player" parent="." instance=ExtResource("4_player")]
 position = Vector3(0, 0, 3)
 
-[node name="EnemyA" parent="." instance=ExtResource("5_enemy")]
-position = Vector3(0, 0, -8)
-
-[node name="EnemyB" parent="." instance=ExtResource("5_enemy")]
-position = Vector3(-4, 0, -13)
-
-[node name="EnemyC" parent="." instance=ExtResource("5_enemy")]
-position = Vector3(4, 0, -18)
+[node name="ZombieWaveManager" type="Node3D" parent="."]
+script = ExtResource("7_waves")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 script = ExtResource("3_hud")
