@@ -1,45 +1,11 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/re4_player_controller.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/re4_skeletal_rig.gd" id="2_rig"]
 
 [sub_resource type="CapsuleShape3D" id="PlayerShape"]
 radius = 0.34
 height = 1.82
-
-[sub_resource type="CapsuleMesh" id="TorsoMesh"]
-radius = 0.31
-height = 0.88
-
-[sub_resource type="CapsuleMesh" id="LimbMesh"]
-radius = 0.115
-height = 0.68
-
-[sub_resource type="SphereMesh" id="HeadMesh"]
-radius = 0.19
-height = 0.38
-
-[sub_resource type="BoxMesh" id="PistolBodyMesh"]
-size = Vector3(0.13, 0.13, 0.34)
-
-[sub_resource type="BoxMesh" id="PistolBarrelMesh"]
-size = Vector3(0.055, 0.055, 0.19)
-
-[sub_resource type="StandardMaterial3D" id="CoatMaterial"]
-albedo_color = Color(0.19, 0.25, 0.28, 1)
-roughness = 0.92
-
-[sub_resource type="StandardMaterial3D" id="SkinMaterial"]
-albedo_color = Color(0.68, 0.48, 0.34, 1)
-roughness = 0.9
-
-[sub_resource type="StandardMaterial3D" id="TrousersMaterial"]
-albedo_color = Color(0.12, 0.16, 0.19, 1)
-roughness = 0.95
-
-[sub_resource type="StandardMaterial3D" id="WeaponMaterial"]
-albedo_color = Color(0.045, 0.055, 0.065, 1)
-metallic = 0.55
-roughness = 0.42
 
 [node name="Player" type="CharacterBody3D"]
 script = ExtResource("1_player")
@@ -50,71 +16,5 @@ collision_mask = 1
 position = Vector3(0, 0.91, 0)
 shape = SubResource("PlayerShape")
 
-[node name="VisualRoot" type="Node3D" parent="."]
-
-[node name="Torso" type="Node3D" parent="VisualRoot"]
-position = Vector3(0, 1.03, 0)
-
-[node name="Mesh" type="MeshInstance3D" parent="VisualRoot/Torso"]
-mesh = SubResource("TorsoMesh")
-surface_material_override/0 = SubResource("CoatMaterial")
-
-[node name="Head" type="MeshInstance3D" parent="VisualRoot"]
-position = Vector3(0, 1.72, 0)
-mesh = SubResource("HeadMesh")
-surface_material_override/0 = SubResource("SkinMaterial")
-
-[node name="LeftArm" type="Node3D" parent="VisualRoot"]
-position = Vector3(-0.38, 1.27, 0)
-
-[node name="Mesh" type="MeshInstance3D" parent="VisualRoot/LeftArm"]
-position = Vector3(0, -0.31, 0)
-mesh = SubResource("LimbMesh")
-surface_material_override/0 = SubResource("CoatMaterial")
-
-[node name="RightArm" type="Node3D" parent="VisualRoot"]
-position = Vector3(0.38, 1.27, 0)
-
-[node name="Mesh" type="MeshInstance3D" parent="VisualRoot/RightArm"]
-position = Vector3(0, -0.31, 0)
-mesh = SubResource("LimbMesh")
-surface_material_override/0 = SubResource("CoatMaterial")
-
-[node name="WeaponPivot" type="Node3D" parent="VisualRoot/RightArm"]
-position = Vector3(0, -0.42, -0.12)
-
-[node name="PistolBody" type="MeshInstance3D" parent="VisualRoot/RightArm/WeaponPivot"]
-position = Vector3(0, 0, -0.12)
-mesh = SubResource("PistolBodyMesh")
-surface_material_override/0 = SubResource("WeaponMaterial")
-
-[node name="PistolBarrel" type="MeshInstance3D" parent="VisualRoot/RightArm/WeaponPivot"]
-position = Vector3(0, 0.015, -0.37)
-mesh = SubResource("PistolBarrelMesh")
-surface_material_override/0 = SubResource("WeaponMaterial")
-
-[node name="MuzzleFlash" type="OmniLight3D" parent="VisualRoot/RightArm/WeaponPivot"]
-visible = false
-position = Vector3(0, 0.015, -0.49)
-light_color = Color(1, 0.72, 0.32, 1)
-light_energy = 2.2
-omni_range = 2.4
-shadow_enabled = false
-
-[node name="LeftLeg" type="Node3D" parent="VisualRoot"]
-position = Vector3(-0.18, 0.59, 0)
-
-[node name="Mesh" type="MeshInstance3D" parent="VisualRoot/LeftLeg"]
-position = Vector3(0, -0.28, 0)
-mesh = SubResource("LimbMesh")
-surface_material_override/0 = SubResource("TrousersMaterial")
-
-[node name="RightLeg" type="Node3D" parent="VisualRoot"]
-position = Vector3(0.18, 0.59, 0)
-
-[node name="Mesh" type="MeshInstance3D" parent="VisualRoot/RightLeg"]
-position = Vector3(0, -0.28, 0)
-mesh = SubResource("LimbMesh")
-surface_material_override/0 = SubResource("TrousersMaterial")
-
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+[node name="Rig" type="Node3D" parent="."]
+script = ExtResource("2_rig")

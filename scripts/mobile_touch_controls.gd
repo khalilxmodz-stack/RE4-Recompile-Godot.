@@ -147,7 +147,6 @@ func _draw() -> void:
 	if not visible:
 		return
 
-	var screen_size := get_viewport_rect().size
 	var joystick_center := _joystick_center()
 	var joystick_radius := _joystick_radius()
 	draw_circle(joystick_center, joystick_radius, Color(0.025, 0.045, 0.065, 0.48))
@@ -177,9 +176,3 @@ func _draw() -> void:
 			Color(0.96, 0.98, 1.0, 0.95)
 		)
 
-	var crosshair := screen_size * 0.5
-	var crosshair_color := Color(0.9, 0.94, 0.95, 0.72)
-	draw_line(crosshair + Vector2(-9, 0), crosshair + Vector2(-3, 0), crosshair_color, 2.0)
-	draw_line(crosshair + Vector2(3, 0), crosshair + Vector2(9, 0), crosshair_color, 2.0)
-	draw_line(crosshair + Vector2(0, -9), crosshair + Vector2(0, -3), crosshair_color, 2.0)
-	draw_line(crosshair + Vector2(0, 3), crosshair + Vector2(0, 9), crosshair_color, 2.0)

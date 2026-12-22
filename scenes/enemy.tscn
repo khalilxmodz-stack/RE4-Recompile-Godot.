@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/village_enemy.gd" id="1_enemy"]
 
@@ -17,6 +17,13 @@ height = 0.38
 [sub_resource type="StandardMaterial3D" id="EnemyMaterial"]
 albedo_color = Color(0.31, 0.28, 0.22, 1)
 roughness = 1.0
+
+[sub_resource type="SphereShape3D" id="HeadHitShape"]
+radius = 0.23
+
+[sub_resource type="CapsuleShape3D" id="BodyHitShape"]
+radius = 0.29
+height = 0.95
 
 [node name="VillageEnemy" type="CharacterBody3D"]
 script = ExtResource("1_enemy")
@@ -38,3 +45,23 @@ surface_material_override/0 = SubResource("EnemyMaterial")
 position = Vector3(0, 1.47, -0.015)
 mesh = SubResource("EnemyHeadMesh")
 surface_material_override/0 = SubResource("EnemyMaterial")
+
+[node name="HeadHitbox" type="Area3D" parent="." groups=["enemy_head_hitbox"]]
+position = Vector3(0, 1.49, -0.015)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+monitorable = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="HeadHitbox"]
+shape = SubResource("HeadHitShape")
+
+[node name="BodyHitbox" type="Area3D" parent="." groups=["enemy_body_hitbox"]]
+position = Vector3(0, 0.83, 0)
+collision_layer = 4
+collision_mask = 0
+monitoring = false
+monitorable = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BodyHitbox"]
+shape = SubResource("BodyHitShape")

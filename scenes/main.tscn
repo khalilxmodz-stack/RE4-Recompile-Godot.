@@ -1,10 +1,11 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scripts/village_world.gd" id="1_world"]
 [ext_resource type="Script" path="res://scripts/mobile_touch_controls.gd" id="2_touch"]
 [ext_resource type="Script" path="res://scripts/gameplay_hud.gd" id="3_hud"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="4_player"]
 [ext_resource type="PackedScene" path="res://scenes/enemy.tscn" id="5_enemy"]
+[ext_resource type="Script" path="res://scripts/aim_crosshair.gd" id="6_crosshair"]
 
 [sub_resource type="Environment" id="Environment_world"]
 background_mode = 1
@@ -39,6 +40,8 @@ script = ExtResource("1_world")
 [node name="MapRoot" type="Node3D" parent="VillageWorld"]
 
 [node name="Ground" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
 
 [node name="GroundMesh" type="MeshInstance3D" parent="Ground"]
 mesh = SubResource("GroundMesh")
@@ -73,6 +76,16 @@ position = Vector3(4, 0, -18)
 
 [node name="HUD" type="CanvasLayer" parent="."]
 script = ExtResource("3_hud")
+
+[node name="Crosshair" type="Control" parent="HUD"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_crosshair")
 
 [node name="TouchControls" type="Control" parent="HUD"]
 layout_mode = 3
