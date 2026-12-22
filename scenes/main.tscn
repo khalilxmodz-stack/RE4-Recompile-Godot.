@@ -15,14 +15,14 @@ ambient_light_color = Color(0.48, 0.54, 0.6, 1)
 ambient_light_energy = 0.8
 
 [sub_resource type="PlaneMesh" id="GroundMesh"]
-size = Vector2(110, 110)
+size = Vector2(180, 140)
 
 [sub_resource type="StandardMaterial3D" id="GroundMaterial"]
 albedo_color = Color(0.14, 0.16, 0.15, 1)
 roughness = 1.0
 
 [sub_resource type="BoxShape3D" id="GroundShape"]
-size = Vector3(110, 0.2, 110)
+size = Vector3(180, 0.2, 140)
 
 [node name="Main" type="Node3D"]
 

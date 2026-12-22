@@ -3,7 +3,7 @@
 config_version=5
 
 [application]
-config/name="RE4 Recompile - Skeletal Gameplay Prototype"
+config/name="Resident Evil 4 - Leon Village Prototype"
 run/main_scene="res://scenes/main.tscn"
 run/max_fps=60
 config/features=PackedStringArray("4.3", "GL Compatibility")
@@ -11,8 +11,9 @@ config/features=PackedStringArray("4.3", "GL Compatibility")
 [display]
 window/size/viewport_width=960
 window/size/viewport_height=540
-window/handheld/orientation=1
+window/handheld/orientation=0
 window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 
 [physics]
 common/physics_ticks_per_second=60
