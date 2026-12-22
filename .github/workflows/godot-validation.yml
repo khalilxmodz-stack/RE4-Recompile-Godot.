@@ -46,8 +46,15 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Install Android SDK packages
-        run: sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+      - name: Install Android SDK packages required by Godot 4.3
+        run: |
+          sdkmanager --sdk_root="$ANDROID_HOME" \
+            "platform-tools" \
+            "platforms;android-34" \
+            "build-tools;34.0.0" \
+            "cmdline-tools;latest" \
+            "cmake;3.10.2.4988404" \
+            "ndk;23.2.8568313"
 
       - name: Install matching Godot export templates
         run: |
@@ -67,11 +74,41 @@ jobs:
             -dname "CN=Android Debug,O=Android,C=US" \
             -keyalg RSA -keysize 2048 -validity 10000
 
-      - name: Export ARMv7 APK
+      - name: Configure Godot Android editor settings
+        shell: bash
         run: |
-          sed -i "s#keystore/debug=\"\"#keystore/debug=\"$HOME/.android/debug.keystore\"#" export_presets.cfg
+          set -euo pipefail
+          : "${JAVA_HOME:?JAVA_HOME is not set}"
+          : "${ANDROID_HOME:?ANDROID_HOME is not set}"
+          test -x "$JAVA_HOME/bin/java"
+          test -x "$ANDROID_HOME/platform-tools/adb"
+          java -version
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          EOF
+
+      - name: Export Android ARMv7 APK
+        env:
+          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ env.HOME }}/.android/debug.keystore
+          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
+          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+        run: |
           mkdir -p build
           godot --headless --path . --export-debug "Android ARMv7" build/RE4-Android-ARMv7.apk
+
+      - name: Verify APK architecture
+        run: |
+          test -s build/RE4-Android-ARMv7.apk
+          unzip -l build/RE4-Android-ARMv7.apk | grep -q "lib/armeabi-v7a/"
+          if unzip -l build/RE4-Android-ARMv7.apk | grep -q "lib/arm64-v8a/"; then
+            echo "Unexpected ARM64 library found in ARMv7-only APK"
+            exit 1
+          fi
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
