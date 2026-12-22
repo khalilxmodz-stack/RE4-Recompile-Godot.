@@ -382,6 +382,14 @@ func _build_animation_library() -> void:
 		]}
 	])
 	_add_animation(library, &"aim_walk", 0.72, true, [
+		{"path": "VisualRoot/LeftArm:rotation", "keys": [
+			[0.0, Vector3(1.03, 0.0, -0.12)],
+			[0.72, Vector3(1.03, 0.0, -0.12)]
+		]},
+		{"path": "VisualRoot/RightArm:rotation", "keys": [
+			[0.0, Vector3(1.03, 0.0, 0.12)],
+			[0.72, Vector3(1.03, 0.0, 0.12)]
+		]},
 		{"path": "VisualRoot/LeftLeg:rotation", "keys": [
 			[0.0, Vector3(-0.24, 0.0, 0.0)],
 			[0.36, Vector3(0.24, 0.0, 0.0)],
