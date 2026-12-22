@@ -30,6 +30,7 @@ func _ready() -> void:
     _rng.randomize()
     _player = get_tree().get_first_node_in_group("player") as Node3D
     zombie_count_changed.emit(alive_zombies, waiting_to_spawn)
+    _start_next_wave()
 
 
 func _physics_process(delta: float) -> void:

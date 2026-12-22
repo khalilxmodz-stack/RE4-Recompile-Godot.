@@ -5,9 +5,9 @@ A third-person survival-action prototype built with Godot 4.3 and the imported v
 ## Imported player model
 
 - The player now instantiates the actual Leon coat model stored at `models/pc_computer_-_resident_evil_4_-_leon_coat.glb`.
-- The source asset is Z-up and is converted to Godot's Y-up orientation, then scaled to a human-sized character.
+- The runtime inspects the imported mesh bounds to detect its vertical axis, rotates the model upright when required, centers the feet at ground level, and scales it to a human-sized character.
 - This GLB contains static meshes only: it has no skeleton, skin weights, or animation clips. The prototype adds subtle full-body movement/bobbing; it does not claim to provide skeletal limb animation.
-- The pistol and knife remain available as separate gameplay attachments.
+- The pistol and knife remain separate gameplay attachments. Fire, reload, and knife actions animate the weapon socket with recoil and recovery. Walking and running animate the full model with stride bob, sway, and lean.
 
 ### Leon model attribution
 
@@ -27,7 +27,10 @@ Source: https://sketchfab.com/3d-models/pc-computer-resident-evil-4-leon-coat-ce
 - Independent head and body hit areas on enemies.
 - Reload timing, magazine/reserve ammunition, muzzle flash, and camera recoil.
 - Short-range knife attack.
-- Enemy hit reactions, knockback, and death handling.
+- Zombie AI includes target acquisition, line-of-sight checks, short-term player memory, obstacle probing/steering, circling at close range, attack wind-up, cooldown, and hit/death reactions.
+- Endless zombie waves start at three enemies and double each wave. To protect mobile performance, no more than eight zombies are active at once; the remaining wave members spawn in a queue. The per-wave queue is capped at 1,000,000.
+- Score is shown in the HUD. Killing a zombie awards +100 points, or +150 for a headshot; a floating score popup appears above the defeated zombie.
+- A bright red laser beam and impact dot follow the center aim ray while aiming.
 
 ## Camera and mobile controls
 
@@ -59,7 +62,7 @@ The APK is a debug build for testing. A release build for distribution needs a p
 
 - GL Compatibility renderer for broad Android support.
 - 960×540 internal viewport and a 60 FPS cap.
-- No real-time shadows on the main directional light.
+- Directional sunlight uses real-time shadows with a limited shadow distance; environment fog and ambient fill are enabled for depth.
 - Imported village mesh collisions and character mesh still need device profiling.
 
 ## Build and validation

@@ -38,10 +38,12 @@ func _load_leon_model() -> void:
 
     # Some GLB exporters keep Z-up coordinates inside the scene, while
     # others already convert the model to Godot's Y-up convention.
-    if source_size.z > source_size.y * 1.18 and source_size.z > source_size.x * 1.18:
+    var z_axis_starts_at_feet := source_bounds.position.z > -source_size.z * 0.15
+    var x_axis_starts_at_feet := source_bounds.position.x > -source_size.x * 0.15
+    if source_size.z > source_size.y * 1.6 and z_axis_starts_at_feet:
         correction = Basis(Vector3.RIGHT, deg_to_rad(-90.0))
-    elif source_size.x > source_size.y * 1.18 and source_size.x > source_size.z * 1.18:
-        correction = Basis(Vector3.FORWARD, deg_to_rad(90.0))
+    elif source_size.x > source_size.y * 1.6 and x_axis_starts_at_feet and source_size.x > source_size.z * 0.8:
+        correction = Basis(Vector3.BACK, deg_to_rad(90.0))
 
     var corrected_bounds := _measure_bounds(leon_instance, Transform3D(correction, Vector3.ZERO))
     var model_height := maxf(corrected_bounds.size.y, 0.01)
