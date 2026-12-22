@@ -1,43 +1,49 @@
-# RE4 Recompile — Godot Mobile Prototype
+# RE4 Recompile — Over-Shoulder Gameplay Prototype
 
-A small Godot 4 project foundation has been added to the repository. The first development step focuses on a reusable third-person controller and multi-touch controls.
+This repository now contains an original Godot 4 third-person survival-action prototype foundation. The camera, movement, combat, enemy behavior, and touch UI are implemented as reusable systems. The supplied village GLB is loaded by the world scene when Godot imports it successfully.
 
-## Included in this commit
+## Playable systems
 
-- Godot 4 project configuration using the **GL Compatibility** renderer.
-- A runnable test scene with a basic ground, player capsule, camera, and lighting.
-- Desktop movement with **WASD / arrow keys** and mouse camera look.
-- Mobile left-side virtual joystick for movement.
-- Right-side drag area for camera look.
-- On-screen **Fire**, **Aim**, **Reload**, **Knife**, and **Use** buttons.
-- Touch buttons feed the same Godot InputMap actions as keyboard/mouse controls.
-- The existing files in `models/` are preserved.
+- Over-the-shoulder camera with spring-arm collision, camera smoothing, shoulder offset, and aim zoom.
+- Keyboard/mouse controls plus a multi-touch mobile HUD.
+- Walk, run, strafe, aim, and procedural idle/walk/run/aim animations.
+- Pistol firing, hitscan collision, muzzle flash, recoil, magazine/reserve ammo, and reload animation.
+- Close-range knife attack.
+- Basic enemy chase/attack AI with health and kill counter.
+- On-screen health, ammo, and enemy counter.
+- Automatically generated static triangle collision for imported village meshes.
+- Fallback low-poly village if the imported GLB cannot be loaded.
 
-## Run the project
+## Controls
 
-1. Install Godot 4.3 or newer.
-2. Open this repository's `project.godot` in Godot.
-3. Press **F6** or **F5** to run the test scene.
-4. For Android, configure the Android SDK and export templates in Godot, then create an Android export preset.
+| Action | Keyboard / Mouse | Touch |
+|---|---|---|
+| Move | WASD / arrows | Left virtual joystick |
+| Camera | Mouse drag after click | Drag right side |
+| Aim | Right mouse button | AIM |
+| Fire | Left mouse button | FIRE |
+| Run | Left Shift | RUN |
+| Reload | R | RELOAD |
+| Knife | F | KNIFE |
+| Interact | E | USE |
 
-The touch overlay is shown automatically on mobile/touchscreen devices. Set `force_show` on the `TouchControls` node to preview it on a desktop.
+## Run in Godot
 
-## Current limitations
+1. Open `project.godot` using Godot 4.3 or later.
+2. Allow Godot to import the files under `models/`.
+3. Run `scenes/main.tscn` with F6 or press F5 to run the project.
+4. To build for Android, install the matching Godot export templates and configure the Android SDK, then create an Android export preset.
 
-This is a controller and project scaffold, **not a completed Resident Evil 4 recompile**. The repository did not previously contain a Godot project, player scene, or gameplay scripts. The supplied GLB files remain in `models/`, but they are not yet placed in the test scene because their scale, origin, collision setup, and intended spawn position have not been verified. Fire, aim, reload, knife, and use are input actions ready to be connected to gameplay systems; they do not yet implement weapons, enemies, inventory, or interactions.
+The camera follows the player from behind the right shoulder. Hold AIM to tighten the camera distance and field of view. The current character is a procedural placeholder rig so that its animations can be tested before a correctly licensed, rigged character model is added.
 
-Only add game code and assets that you have the right to use. This repository does not add original commercial game code, audio, or textures.
+## Asset and implementation notes
 
----
+- `models/re4_village_map.glb` is referenced by `scripts/village_world.gd`; scale and offset are exported there because the supplied GLB's world scale and origin have not been inspected in this environment.
+- Static triangle collisions are generated for imported mesh instances at runtime. If the map is too heavy on mobile, disable `generate_mesh_collisions` on the `VillageWorld` node and provide optimized collision meshes instead.
+- The other existing GLB assets remain in `models/`; they have not been assumed to be a fully rigged Leon character or a weapon animation set.
+- The animations are original procedural Godot animation tracks. No proprietary Resident Evil code, textures, audio, or original character rig has been added.
+- The pistol and enemy are simple prototype geometry and can be replaced by assets you have rights to use.
 
-# النسخة العربية
+## Current verification status
 
-تمت إضافة أساس مشروع Godot 4 مع:
-
-- عصا لمس افتراضية في الجهة اليسرى للحركة.
-- سحب في الجهة اليمنى لتحريك الكاميرا.
-- أزرار لمس: إطلاق، تصويب، إعادة تعبئة، سكين، وتفاعل.
-- تحكم بالحاسوب عبر WASD والأسهم والماوس.
-- مشهد اختبار بسيط لتجربة الحركة.
-
-**مهم:** هذه بداية تقنية وليست إعادة بناء كاملة للعبة. ملفات النماذج الموجودة داخل `models/` محفوظة، لكنها لم تُربط بالمشهد بعد لأننا نحتاج إلى فحص مقياسها ونقطة ظهور اللاعب وإعداد التصادمات. أزرار السلاح والتفاعل ترسل أحداث إدخال فقط إلى أن تُربط بأنظمة اللعب الفعلية.
+The source files have been committed to GitHub. Godot is not installed in the editing environment, so an engine import, desktop runtime test, and Android APK build have not yet been verified.

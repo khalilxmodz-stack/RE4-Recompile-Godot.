@@ -64,9 +64,8 @@ func _touch_started(pointer_id: int, position: Vector2) -> void:
 func _touch_dragged(pointer_id: int, position: Vector2, relative: Vector2) -> void:
 	if pointer_id == _move_pointer:
 		_update_move_vector(position)
-	elif pointer_id == _look_pointer:
-		if not relative.is_zero_approx():
-			look_delta.emit(relative)
+	elif pointer_id == _look_pointer and not relative.is_zero_approx():
+		look_delta.emit(relative)
 
 
 func _touch_ended(pointer_id: int) -> void:
@@ -123,12 +122,15 @@ func _button_layout() -> Array[Dictionary]:
 	var right := screen_size.x - radius - 18.0
 	var bottom := screen_size.y - radius - 18.0
 	var left := right - radius * 2.2
+	var top_row := bottom - radius * 2.2
+	var upper_row := bottom - radius * 4.35
 	return [
 		{"action": &"fire", "label": "FIRE", "center": Vector2(right, bottom), "radius": radius},
 		{"action": &"aim", "label": "AIM", "center": Vector2(left, bottom), "radius": radius},
-		{"action": &"reload", "label": "RELOAD", "center": Vector2(right, bottom - radius * 2.2), "radius": radius},
-		{"action": &"knife", "label": "KNIFE", "center": Vector2(left, bottom - radius * 2.2), "radius": radius},
-		{"action": &"interact", "label": "USE", "center": Vector2(right - radius * 1.1, bottom - radius * 4.35), "radius": radius}
+		{"action": &"reload", "label": "RELOAD", "center": Vector2(right, top_row), "radius": radius},
+		{"action": &"knife", "label": "KNIFE", "center": Vector2(left, top_row), "radius": radius},
+		{"action": &"run", "label": "RUN", "center": Vector2(left, upper_row), "radius": radius},
+		{"action": &"interact", "label": "USE", "center": Vector2(right, upper_row), "radius": radius}
 	]
 
 
@@ -160,9 +162,8 @@ func _draw() -> void:
 		var action: StringName = button["action"]
 		var center: Vector2 = button["center"]
 		var radius: float = button["radius"]
-		var is_pressed := _pressed_actions.has(action)
 		var fill := Color(0.06, 0.095, 0.12, 0.72)
-		if is_pressed:
+		if _pressed_actions.has(action):
 			fill = Color(0.13, 0.42, 0.34, 0.92)
 		draw_circle(center, radius, fill)
 		draw_arc(center, radius, 0.0, TAU, 40, Color(0.78, 0.86, 0.9, 0.72), 2.0, true)
@@ -182,12 +183,3 @@ func _draw() -> void:
 	draw_line(crosshair + Vector2(3, 0), crosshair + Vector2(9, 0), crosshair_color, 2.0)
 	draw_line(crosshair + Vector2(0, -9), crosshair + Vector2(0, -3), crosshair_color, 2.0)
 	draw_line(crosshair + Vector2(0, 3), crosshair + Vector2(0, 9), crosshair_color, 2.0)
-	draw_string(
-		ThemeDB.fallback_font,
-		Vector2(screen_size.x * 0.52, 30.0),
-		"DRAG TO LOOK",
-		HORIZONTAL_ALIGNMENT_LEFT,
-		180.0,
-		13,
-		Color(0.9, 0.94, 0.97, 0.48)
-	)
