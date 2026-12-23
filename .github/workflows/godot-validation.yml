@@ -24,8 +24,8 @@ jobs:
       - name: Import project resources
         run: godot --headless --editor --path . --quit
 
-      - name: Parse and load main scene
-        run: godot --headless --path . --quit
+      - name: Run gameplay smoke test and spawn the first zombie wave
+        run: godot --headless --path . --quit-after 120
 
   android-armv7:
     name: Export Android 32-bit ARMv7 APK
